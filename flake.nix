@@ -124,6 +124,33 @@ inputs = {
                 };
               };
             })
+            # opencode2 は v1 の `opencode` と共存できるよう、upstream のバイナリ名
+            # `opencode` を `opencode2` にリネームして install している。v1 は使って
+            # いないので、fish の略語 `oc = "opencode"` や既存の設定からそのまま
+            # 呼べるよう `opencode` として install し直す。
+            (final: prev: {
+              llm-agents = prev.llm-agents // {
+                opencode2 = prev.llm-agents.opencode2.overrideAttrs (old: {
+                  # バイナリ名を変えると wrapProgram が作るラッパー
+                  # ($out/bin/opencode2) と formatelf が rpath を書き換える実体
+                  # ($out/bin/.opencode2-wrapped) のパスも変わるのでまとめて置換する。
+                  installPhase = builtins.replaceStrings
+                    [ "$out/bin/opencode2" ]
+                    [ "$out/bin/opencode" ]
+                    old.installPhase;
+                  postFixup = builtins.replaceStrings
+                    [ ".opencode2-wrapped" ]
+                    [ ".opencode-wrapped" ]
+                    old.postFixup;
+                  # installCheck の versionCheckHook は既定で
+                  # `$out/bin/$pname` を叩くので、実行ファイルを明示する。
+                  versionCheckProgram = "${placeholder "out"}/bin/opencode";
+                  meta = old.meta // {
+                    mainProgram = "opencode";
+                  };
+                });
+              };
+            })
           ];
         }
         home-manager.nixosModules.home-manager

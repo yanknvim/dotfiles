@@ -97,7 +97,7 @@
     enable = true;
 
     shellAbbrs = {
-      oc = "opencode2";
+      oc = "opencode";
       v = "nvim";
 
       nrs = "sudo nixos-rebuild switch --flake .";
@@ -186,6 +186,7 @@
     skkDictionaries.l
     llm-agents.dsh
     llm-agents.hunk
+    
     llm-agents.opencode2
     llm-agents.antigravity-cli
 
