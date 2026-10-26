@@ -41,6 +41,11 @@ inputs = {
       flake = false;
     };
 
+    fish-ghq = {
+      url = "github:decors/fish-ghq";
+      flake = false;
+    };
+
     llm-agents = {
       url = "github:numtide/llm-agents.nix";
     };
@@ -57,6 +62,13 @@ inputs = {
     turboquant = {
       url = "github:TheTom/llama-cpp-turboquant";
       inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    collie = {
+      url = "github:AltanS/collie";
+      # Do NOT follow the local nixpkgs: collie's flake pins its own nixpkgs
+      # by revision (the release binary is built/checked against it), the
+      # same situation as hermes-agent above.
     };
   };
 

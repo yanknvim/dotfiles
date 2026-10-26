@@ -158,7 +158,13 @@ in
     autoCmd = [
       {
         event = "FileType";
-        pattern = [ "javascript" "javascriptreact" "typescript" "typescriptreact" ];
+        pattern = [
+          "javascript"
+          "javascriptreact"
+          "typescript"
+          "typescriptreact"
+          "astro"
+        ];
         callback.__raw = ''function()
           vim.opt_local.shiftwidth = 2
           vim.opt_local.tabstop = 2
@@ -203,6 +209,33 @@ in
         };
         nil_ls.enable = true;
         ts_ls.enable = true;
+        astro = {
+          enable = true;
+          # astro-ls 2.x (Volar ベース) は initializationOptions.typescript.tsdk が必須で、
+          # 未設定だと initialize が "The `typescript.tsdk` init option is required" で失敗する。
+          # nvim-lspconfig の既定の before_init はプロジェクト内の node_modules/typescript
+          # しか探さず、見つからないと空文字を渡してしまうため、
+          # 1. 既定値として Nix の TypeScript 5 を指定し、
+          # 2. プロジェクトに TypeScript があればそちらを優先する。
+          # (pkgs.typescript は TS 7 系で Volar が要求する JS API を持たないため typescript_5 を使う)
+          extraOptions = {
+            init_options.typescript.tsdk = "${pkgs.typescript_5}/lib/node_modules/typescript/lib";
+            before_init = {
+              __raw = ''
+                function(_, config)
+                  local ts = config.init_options and config.init_options.typescript
+                  if not ts then
+                    return
+                  end
+                  local local_tsdk = require("lspconfig.util").get_typescript_server_path(config.root_dir)
+                  if local_tsdk ~= "" then
+                    ts.tsdk = local_tsdk
+                  end
+                end
+              '';
+            };
+          };
+        };
         elmls.enable = true;
         pyright.enable = true;
         racket_langserver = {
@@ -346,7 +379,6 @@ in
     # =========================================================================
     extraPlugins = with pkgs.vimPlugins; [
       denops-vim
-      conjure
       vim-sexp
       vim-sexp-mappings-for-regular-people
       nvim-parinfer
@@ -367,6 +399,7 @@ in
       lua-language-server
       nil
       typescript-language-server
+      astro-language-server
       elmPackages.elm-language-server
       pyright
       racket

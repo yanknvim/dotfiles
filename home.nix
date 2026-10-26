@@ -45,8 +45,9 @@
 
   programs.ghostty = {
     enable = true;
-    enableZshIntegration = true;
+    enableFishIntegration = true;
     settings = {
+      command = "${pkgs.fish}/bin/fish";
       window-decoration = false;
       font-family = "MonaspiceNe Nerd Font Mono";
       font-size = 12;
@@ -92,6 +93,38 @@
     '';
   };
 
+  programs.fish = {
+    enable = true;
+
+    shellAbbrs = {
+      oc = "opencode2";
+      v = "nvim";
+
+      nrs = "sudo nixos-rebuild switch --flake .";
+    };
+
+    # Ctrl-g で ghq のリポジトリを fzf から選んで cd する (fish-ghq)。
+    interactiveShellInit = ''
+      set fish_greeting
+      set -g GHQ_SELECTOR fzf
+    '';
+
+    plugins = [
+      {
+        name = "pure";
+        src = pkgs.fishPlugins.pure.src;
+      }
+      {
+        name = "grc";
+        src = pkgs.fishPlugins.grc.src;
+      }
+      {
+        name = "ghq";
+        src = inputs.fish-ghq;
+      }
+    ];
+  };
+
   programs.zoxide = {
     enable = true;
     enableZshIntegration = true;
@@ -101,6 +134,8 @@
     enable = true;
     settings = {
       onboarding = false;
+
+      terminal.default_shell = "${pkgs.fish}/bin/fish";
 
       keys = {
         prefix = "ctrl+a";
@@ -151,8 +186,16 @@
     skkDictionaries.l
     llm-agents.dsh
     llm-agents.hunk
-    opencode
+    llm-agents.opencode2
+    llm-agents.antigravity-cli
+
+    # herdr のモバイル/Web クライアント (PWA)。公式 flake がリリース
+    # バイナリを包んだパッケージを出すので、それをそのまま使う。
+    inputs.collie.packages.${pkgs.stdenv.hostPlatform.system}.collie
     uv
+    # wl-paste / wl-copy。niri は wlr-data-control を実装しているので
+    # フォーカスが無い状態でもクリップボードを読める。
+    wl-clipboard
     gimp
     rocmPackages.amdsmi
 
@@ -176,7 +219,10 @@
   
     audacious
 
-    # niri のカーソルテーマ
+    jujutsu
+
+    grc
+
     adwaita-icon-theme
 
     inputs.turboquant.packages.${pkgs.system}.vulkan
