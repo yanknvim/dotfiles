@@ -4,9 +4,6 @@ emacs/eln-cache/
 emacs/elpa/
 emacs/*.el~
 
-# nvim
-nvim/nvim-pack-lock.json
-
 # Nix
 result
 

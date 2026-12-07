@@ -1,15 +1,18 @@
 { config, lib, pkgs, inputs, ... }:
 
+let
+  # SteamVR の lighthouse ドライバ (SteamVR 純正の置き換え)。
+  # WiVRn からは Monado の steamvr_lh ドライバ経由で使う。
+  openhouse = pkgs.callPackage ./packages/openhouse { };
+in
 {
   imports = [
     # NOTE: home-manager now ships its own programs.noctalia module
     # (modules/programs/noctalia). Importing noctalia's home module too
     # used to double-declare options like programs.noctalia.checkConfig.
-    inputs.nixvim.homeModules.nixvim
     ./home/noctalia.nix
     ./home/niri.nix
     ./home/theme.nix
-    ./home/nixvim.nix
     ./home/zellij.nix
     ./home/navidrome.nix
   ];
@@ -24,7 +27,22 @@
 
   home.sessionVariables = {
     SEARXNG_URL = "http://searxng.tail9bbb5.ts.net:8080/";
+    EDITOR = "nvim";
+    AGY_CLI_HIDE_ACCOUNT_INFO = 1;
+
+    # WiVRn の steamvr_lh に master ビルドの openhouse ドライバを見せる
+    # (SteamVR 本体は pressure-vessel の都合で v1.0.3 のまま)。
+    STEAMVR_PATH = "${config.home.homeDirectory}/.local/share/openhouse/steamvr";
   };
+
+  # WiVRn が読む SteamVR ビュー ($HOME/.local/share/openhouse/steamvr) を
+  # 作り直す。SteamVR 本体には触らない。既に同じドライバなら何もしない。
+  home.activation.openhouse = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    if [[ -d "$HOME/.local/share/Steam/steamapps/common/SteamVR/drivers/lighthouse" \
+       || -d "$HOME/.steam/steam/steamapps/common/SteamVR/drivers/lighthouse" ]]; then
+      ${openhouse}/bin/openhouse-steamvr-farm || true
+    fi
+  '';
 
   programs.fzf = {
     enable = true;
@@ -41,6 +59,22 @@
 
   programs.emacs = {
     enable = true;
+  };
+
+  # 設定は Nix では管理しない (~/.config/nvim を直接編集する)。
+  # sideloadInitLua を有効にすると home-manager は ~/.config/nvim/init.lua を
+  # 書き換えず、プロバイダ設定だけをラッパーの --cmd で渡す。
+  programs.neovim = {
+    enable = true;
+    sideloadInitLua = true;
+    package = inputs.neovim-nightly-overlay.packages.${pkgs.stdenv.hostPlatform.system}.default;
+    extraPackages = with pkgs; [
+      tree-sitter
+      fzf
+      rust-analyzer
+      nixd
+      lua-language-server
+    ];
   };
 
   programs.ghostty = {
@@ -68,29 +102,8 @@
     };
   };
 
-  programs.zsh = {
+  programs.bash = {
     enable = true;
-    autosuggestion.enable = true;
-    fastSyntaxHighlighting.enable = true;
-    shellAliases = {
-      v = "nvim";
-      lg = "lazygit";
-    };
-    initContent = ''
-      fpath+=${pkgs.zsh-completions}/share/zsh/site-functions
-      fpath+=${pkgs.pure-prompt}/share/zsh/site-functions
-
-      autoload -U promptinit && promptinit
-      prompt pure
-
-      ghcd() {
-        local dir
-        dir=$(ghq list | fzf --prompt='repos> ' --preview 'ls -la $(ghq root)/{}' --preview-window 'right:50%')
-        if [[ -n "$dir" ]]; then
-          cd "$(ghq root)/$dir"
-        fi
-      }
-    '';
   };
 
   programs.fish = {
@@ -143,6 +156,14 @@
     };
   };
 
+  # Herdr 2 の core (hc) は ~/.config/herdr-core/config.toml を読む。
+  # 新しい端末のシェルは core の環境変数 $SHELL (= ログインシェル) で決まり、
+  # このファイルの shell キーでは変わらない。fish は configuration.nix の
+  # users.users.yank.shell で設定している。shell キーは従来どおり fish を指す。
+  xdg.configFile."herdr-core/config.toml".text = ''
+    shell = [ "${pkgs.fish}/bin/fish" ]
+  '';
+
   programs.pi-coding-agent = {
     enable = true;
     # nixpkgs の pi-coding-agent は更新が遅いため、llm-agents のビルドを使う
@@ -171,6 +192,8 @@
   };
 
   home.packages = with pkgs; [
+    mkchromecast
+
     spotify
     nemo
     yazi
@@ -178,21 +201,36 @@
     tree
     gh
     ghq
+
     deno
+
+    sqlite
+    python3
     # `dsh plugin --profile <name> add ...` が profile 内で pnpm に転送するため
     pnpm
     fastfetch
     btop-rocm
+
     skkDictionaries.l
+
     llm-agents.dsh
-    llm-agents.hunk
-    
+    llm-agents.bb-app
+
     llm-agents.opencode2
     llm-agents.antigravity-cli
 
-    # herdr のモバイル/Web クライアント (PWA)。公式 flake がリリース
-    # バイナリを包んだパッケージを出すので、それをそのまま使う。
-    inputs.collie.packages.${pkgs.stdenv.hostPlatform.system}.collie
+    # niri のスクラッチパッド管理。退避先は niri 側で宣言した
+    # `stash` ワークスペース (home/niri.nix の workspaces)。
+    inputs.niri-scratchpad.packages.${pkgs.stdenv.hostPlatform.system}.default
+
+    ffmpeg
+
+    # Herdr 2: デスクトップアプリ (herdr-app) と、端末を保持するコア (hc)。
+    # herdr-desktop は herdr-core の store path を探索先に埋め込むので、
+    # 両方入れておけば PATH の通っていないランチャーからでも core を見つける。
+    herdr-core
+    herdr-desktop
+
     uv
     # wl-paste / wl-copy。niri は wlr-data-control を実装しているので
     # フォーカスが無い状態でもクリップボードを読める。
@@ -204,6 +242,11 @@
     wayvr
     xrizer
     mangohud
+
+    # openhouse のツール (openhouse-viewer, lhtool, lhcapture など) と、
+    # SteamVR にドライバを差し込む openhouse-install。
+    # ドライバ自体の差し替えは下の home.activation で行う。
+    openhouse
 
     krita
     imv
@@ -226,12 +269,13 @@
 
     adwaita-icon-theme
 
-    inputs.turboquant.packages.${pkgs.system}.vulkan
+    llama-cpp-rocm
 
     pavucontrol
     inputs.hermes-agent.packages.${pkgs.system}.desktop
+
+    t3code
+
+    blender
   ];
-
-  home.file.".emacs.d/init.el".source = ./emacs/init.el;
-
 }

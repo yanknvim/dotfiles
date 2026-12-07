@@ -22,23 +22,11 @@ inputs = {
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    nixvim = {
-      url = "github:nix-community/nixvim";
-    };
-
-    skkeleton = {
-      url = "github:vim-skk/skkeleton";
-      flake = false;
-    };
-
-    flix-nvim = {
-      url = "github:flix/nvim";
-      flake = false;
-    };
-
-    veryl-vim = {
-      url = "github:veryl-lang/veryl.vim";
-      flake = false;
+    # Neovim nightly (unwrapped バイナリ)。nixpkgs.follows は設定しない:
+    # この flake は自身の nixpkgs の tree-sitter を前提にハッシュを固定して
+    # いるため、follows すると hash mismatch になる。
+    neovim-nightly-overlay = {
+      url = "github:nix-community/neovim-nightly-overlay";
     };
 
     fish-ghq = {
@@ -59,20 +47,15 @@ inputs = {
       # mismatch on node-v43.4.1-headers.tar.gz).
     };
 
-    turboquant = {
-      url = "github:TheTom/llama-cpp-turboquant";
+    # 動的/静的スクラッチパッド。ウィンドウを niri の `stash` ワークスペースに
+    # 退避させ、同じキーで呼び戻す。flake の出力名は niri-scratchpad。
+    niri-scratchpad = {
+      url = "github:argosnothing/niri-scratchpad-rs";
       inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    collie = {
-      url = "github:AltanS/collie";
-      # Do NOT follow the local nixpkgs: collie's flake pins its own nixpkgs
-      # by revision (the release binary is built/checked against it), the
-      # same situation as hermes-agent above.
     };
   };
 
-  outputs = { self, nixpkgs, home-manager, niri, nixvim, llm-agents, ... }@inputs: {
+  outputs = { self, nixpkgs, home-manager, niri, llm-agents, ... }@inputs: {
     nixosConfigurations.sanatia = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
       specialArgs = { inherit inputs; };

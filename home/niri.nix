@@ -4,8 +4,20 @@
   programs.niri.settings = let
     base0A = "#ebbcba";
   in {
+    # niri-scratchpad は退避させたウィンドウを `stash` という名前付き
+    # ワークスペースへ移す。名前で参照されるので、ここで宣言しておく。
+    workspaces."stash" = { };
+
     input = {
-      keyboard.numlock = true;
+      keyboard = {
+        numlock = true;
+        # US 配列 + Caps Lock → Ctrl。niri は XKB_DEFAULT_* ではなく
+        # この設定で libxkbcommon を初期化する。
+        xkb = {
+          layout = "us";
+          options = "ctrl:nocaps";
+        };
+      };
       touchpad = {
         tap = true;
         natural-scroll = true;
