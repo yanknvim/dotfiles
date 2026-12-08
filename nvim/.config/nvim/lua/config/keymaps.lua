@@ -1,0 +1,2 @@
+-- どのプラグインにも属さないキーマップ (プラグイン固有のものは各プラグインファイルに書く)
+-- vim.keymap.set("i", "jj", "<Esc>", { desc = "Exit Insert Mode" })

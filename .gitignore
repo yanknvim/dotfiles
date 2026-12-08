@@ -1,11 +1,17 @@
+# エディタの一時ファイル
+*.swp
+*.swo
+*~
+.DS_Store
+
 # emacs
-emacs/auto-save-list/
-emacs/eln-cache/
-emacs/elpa/
-emacs/*.el~
+**/.emacs.d/auto-save-list/
+**/.emacs.d/eln-cache/
+**/.emacs.d/elpa/
 
 # Nix
 result
+result-*
 
 # LLM
 PLAN.md
