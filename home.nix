@@ -218,6 +218,9 @@ in
 
     llm-agents.opencode2
     llm-agents.antigravity-cli
+    # 公式の静的バイナリ。llm-agents版はソースビルドで orx-host を埋め込んでおらず
+    # `orx exp run --backend local` が失敗するため差し替え (packages/openresearch-cli.nix 参照)。
+    (pkgs.callPackage ./packages/openresearch-cli.nix { })
 
     # niri のスクラッチパッド管理。退避先は niri 側で宣言した
     # `stash` ワークスペース (home/niri.nix の workspaces)。
@@ -273,6 +276,7 @@ in
 
     pavucontrol
     inputs.hermes-agent.packages.${pkgs.system}.desktop
+    inputs.hermes-agent.packages.${pkgs.system}.default
 
     t3code
 

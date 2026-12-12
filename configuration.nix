@@ -106,6 +106,7 @@
     noto-fonts-cjk-sans
     noto-fonts-cjk-serif
     nerd-fonts.monaspace
+    udev-gothic
   ];
 
   # 日本語は Noto Sans CJK JP で描画する。fontconfig の汎用ファミリ
