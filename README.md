@@ -88,3 +88,7 @@ Arch 側で別途用意する（このリポジトリには入れていない）
 - `.gitignore` はリポジトリ管理用。stow がリンクしないようにしたいファイルは各パッケージの `.stow-local-ignore` に書く。
 - Neovim のプラグイン実体（`vim.pack`）と Emacs の `elpa/` はリポジトリに含めない。`nvim-pack-lock.json` のみ管理する。
 - `~/.config/gh`（`gh` の認証情報）は持ち込まない。`gh auth login` で入れ直す。
+
+## LLM
+Qwen4-35B-A3B-GSQ-RCO-IQ3-XXS
+Inkling-2-Mini
