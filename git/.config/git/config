@@ -1,0 +1,10 @@
+[ghq]
+	root = "~/src"
+	user = "yanknvim"
+
+[init]
+	defaultBranch = "main"
+
+[user]
+	email = "yanknvim@gmail.com"
+	name = "yanknvim"

@@ -1,17 +1,11 @@
-# エディタの一時ファイル
-*.swp
-*.swo
-*~
-.DS_Store
-
-# emacs
-**/.emacs.d/auto-save-list/
-**/.emacs.d/eln-cache/
-**/.emacs.d/elpa/
-
-# Nix
-result
-result-*
+# emacs (実体は ~/.emacs.d、stow 後はこのパスに流れ込む一時ファイル)
+emacs/.emacs.d/auto-save-list/
+emacs/.emacs.d/eln-cache/
+emacs/.emacs.d/elpa/
+emacs/.emacs.d/*.el~
+emacs/.emacs.d/url/
+emacs/.emacs.d/transient/
+emacs/.emacs.d/recentf
 
 # LLM
 PLAN.md
