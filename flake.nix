@@ -53,6 +53,12 @@ inputs = {
       url = "github:argosnothing/niri-scratchpad-rs";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # SKK ライクな日本語 IME (Zenz ベース)。
+    ckk = {
+      url = "github:yanknvim/ckk";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = { self, nixpkgs, home-manager, niri, llm-agents, ... }@inputs: {

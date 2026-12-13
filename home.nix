@@ -83,9 +83,8 @@ in
     settings = {
       command = "${pkgs.fish}/bin/fish";
       window-decoration = false;
-      font-family = "MonaspiceNe Nerd Font Mono";
+      font-family = "Maple Mono NF JP";
       font-size = 12;
-      font-feature = "-calt";
     };
   };
 
@@ -212,6 +211,7 @@ in
     btop-rocm
 
     skkDictionaries.l
+    inputs.ckk.packages.${pkgs.stdenv.hostPlatform.system}.ckk
 
     llm-agents.dsh
     llm-agents.bb-app

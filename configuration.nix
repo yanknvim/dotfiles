@@ -79,6 +79,7 @@
       addons = with pkgs; [
         fcitx5-gtk
         fcitx5-skk
+        inputs.ckk.packages.${pkgs.stdenv.hostPlatform.system}.fcitx5-ckk
       ];
     };
   };
@@ -106,6 +107,19 @@
     noto-fonts-cjk-sans
     noto-fonts-cjk-serif
     nerd-fonts.monaspace
+    # JP (日本語字形) 版は nixpkgs の maple-mono (v7.9) に無く、v8 beta の
+    # リリース zip にしか無いため src だけ差し替える。pname を変えないと
+    # フォント名が NF のままになるので併せて変更。
+    # 更新時: nix store prefetch-file --json <url> で hash を取り、
+    # リリースタグと一緒に上げる (hashes.json は使われない)。
+    (maple-mono.NF.overrideAttrs (old: {
+      pname = "MapleMono-NF-JP";
+      version = "8.0-beta.4";
+      src = fetchurl {
+        url = "https://github.com/subframe7536/maple-font/releases/download/v8.0-beta.4/MapleMono-NF-JP.zip";
+        hash = "sha256-rwqaSc5mSy1bRZzx39FLP7JexA+agubH7KZvvCWsHq8=";
+      };
+    }))
     udev-gothic
   ];
 

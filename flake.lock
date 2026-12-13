@@ -29,6 +29,26 @@
         "type": "github"
       }
     },
+    "ckk": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797137579,
+        "narHash": "sha256-JqRCqYMa5iUvad4KbJ6K9XoCVyWCnVjmZ558Cg5iQgs=",
+        "owner": "yanknvim",
+        "repo": "ckk",
+        "rev": "090b8159c38c4fe4a5f5f5a701431e3f25a33e1e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "yanknvim",
+        "repo": "ckk",
+        "type": "github"
+      }
+    },
     "fish-ghq": {
       "flake": false,
       "locked": {
@@ -527,6 +547,7 @@
     },
     "root": {
       "inputs": {
+        "ckk": "ckk",
         "fish-ghq": "fish-ghq",
         "hermes-agent": "hermes-agent",
         "home-manager": "home-manager_2",
